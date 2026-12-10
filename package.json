@@ -8,15 +8,19 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "gulp": "^3.9.1",
+    "css-flip": "^0.5.0",
+    "gulp": "^5.0.1",
     "gulp-connect": "^5.7.0",
-    "gulp-css-flipper": "^1.0.2",
     "merge-stream": "^2.0.0"
   },
-  "devDependencies": {},
   "keywords": [],
   "description": "",
   "overrides": {
-    "websocket-driver": "^0.8.3"
+    "websocket-driver": "^0.8.3",
+    "decode-uri-component": "^0.5.1",
+    "qs": "^6.17.2",
+    "debug@3": "^3.2.7",
+    "send": "^0.19.2",
+    "serve-static": "^1.16.3"
   }
 }
