@@ -1,48 +1,76 @@
 var gulp = require('gulp');
 var connect = require('gulp-connect');
-var flipper = require('gulp-css-flipper');
-var merge = require('merge-stream');
+var flipCss = require('css-flip');
+var Transform = require('stream').Transform;
 
-gulp.task('default', ['build', 'connect', 'watch']);
+// Flips CSS for right-to-left layouts (replaces the old gulp-css-flipper plugin).
+function flipper() {
+    return new Transform({
+        objectMode: true,
+        transform: function(file, enc, cb) {
+            if (file.isBuffer()) {
+                file.contents = Buffer.from(flipCss(file.contents.toString('utf8')));
+            }
+            cb(null, file);
+        }
+    });
+}
 
-gulp.task('connect', function() {
+function serve(done) {
     connect.server({
         root: 'build',
         livereload: true,
         port: 8080,
-    })
-});
+    });
+    done();
+}
 
-gulp.task('watch', function() {
-    return gulp.watch('src/**/*', ['build']);
-});
-
-gulp.task('html', function(){
+function html() {
     return gulp.src('src/*.html')
     .pipe(gulp.dest('build')).pipe(connect.reload());
-});
+}
 
-gulp.task('css', function() {
-    var flip = gulp.src(['src/css/*.css', '!src/css/style.css']).pipe(flipper());
-    var noflip = gulp.src('src/css/style.css');
-    
-    return merge(flip, noflip)
+function cssFlip() {
+    return gulp.src(['src/css/*.css', '!src/css/style.css'])
+    .pipe(flipper())
     .pipe(gulp.dest('build/css')).pipe(connect.reload());
-});
+}
 
-gulp.task('js', function() {
+function cssNoFlip() {
+    return gulp.src('src/css/style.css')
+    .pipe(gulp.dest('build/css')).pipe(connect.reload());
+}
+
+var css = gulp.parallel(cssFlip, cssNoFlip);
+
+function js() {
     return gulp.src('src/js/*.js')
     .pipe(gulp.dest('build/js')).pipe(connect.reload());
-});
+}
 
-gulp.task('fonts', function() {
-    return gulp.src('src/fonts/*')
+// Fonts and images are binary, so gulp 5 must not read them as text.
+function fonts() {
+    return gulp.src('src/fonts/*', { encoding: false })
     .pipe(gulp.dest('build/fonts')).pipe(connect.reload());
-});
+}
 
-gulp.task('images', function() {
-    return gulp.src('src/images/*')
+function images() {
+    return gulp.src('src/images/*', { encoding: false })
     .pipe(gulp.dest('build/images')).pipe(connect.reload());
-});
+}
 
-gulp.task('build', ['html', 'css', 'js', 'fonts', 'images']);
+var build = gulp.parallel(html, css, js, fonts, images);
+
+function watch() {
+    gulp.watch('src/**/*', build);
+}
+
+exports.html = html;
+exports.css = css;
+exports.js = js;
+exports.fonts = fonts;
+exports.images = images;
+exports.build = build;
+exports.connect = serve;
+exports.watch = watch;
+exports.default = gulp.series(build, gulp.parallel(serve, watch));
