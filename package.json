@@ -10,8 +10,7 @@
   "dependencies": {
     "css-flip": "^0.5.0",
     "gulp": "^5.0.1",
-    "gulp-connect": "^5.7.0",
-    "merge-stream": "^2.0.0"
+    "gulp-connect": "^5.7.0"
   },
   "keywords": [],
   "description": "",

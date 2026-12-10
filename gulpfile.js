@@ -1,7 +1,6 @@
 var gulp = require('gulp');
 var connect = require('gulp-connect');
 var flipCss = require('css-flip');
-var merge = require('merge-stream');
 var Transform = require('stream').Transform;
 
 // Flips CSS for right-to-left layouts (replaces the old gulp-css-flipper plugin).
@@ -31,13 +30,18 @@ function html() {
     .pipe(gulp.dest('build')).pipe(connect.reload());
 }
 
-function css() {
-    var flip = gulp.src(['src/css/*.css', '!src/css/style.css']).pipe(flipper());
-    var noflip = gulp.src('src/css/style.css');
-
-    return merge(flip, noflip)
+function cssFlip() {
+    return gulp.src(['src/css/*.css', '!src/css/style.css'])
+    .pipe(flipper())
     .pipe(gulp.dest('build/css')).pipe(connect.reload());
 }
+
+function cssNoFlip() {
+    return gulp.src('src/css/style.css')
+    .pipe(gulp.dest('build/css')).pipe(connect.reload());
+}
+
+var css = gulp.parallel(cssFlip, cssNoFlip);
 
 function js() {
     return gulp.src('src/js/*.js')
